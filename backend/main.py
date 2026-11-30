@@ -15,8 +15,8 @@ from backend.transcribe import audio_to_midi
 
 app = FastAPI()
 
-#browsers block the site from calling us unless we list it here, add vincents vercel url once he has one
-ORIGINS = ["http://localhost:5173"]
+#browsers block the site from calling us unless we list it here
+ORIGINS = ["http://localhost:5173", "https://project-pennsylvania.vercel.app"]
 app.add_middleware(
     CORSMiddleware,
     allow_origins = ORIGINS,

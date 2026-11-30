@@ -206,13 +206,15 @@ function AdminPage({ onLogout, userEmail }) {
     </PhoneShell>
   );
 
-  const shown = (users || []).filter((u) => u.email.toLowerCase().includes(search.toLowerCase()));
+  //leave the admin out of their own list since they cant delete themselves anyway
+  const shown = (users || []).filter((u) => u.email !== userEmail && u.email.toLowerCase().includes(search.toLowerCase()));
   return (
     <PhoneShell title="Admin dashboard" subtitle="Every account on the site. Tap a name to see their saved songs.">
       <section className="card">
         <div className="input-wrap admin-search"><Search size={18}/><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by email" /></div>
         {error && <p className="error">{error}</p>}
         {!users && !error && <p className="muted">Loading accounts…</p>}
+        {users && shown.length === 0 && <p className="muted">{search ? "No accounts match that search." : "No other accounts yet."}</p>}
         {shown.map((u) => (
           <button className="admin-row" key={u.id} onClick={() => open(u)} type="button">
             <span>{u.email}</span><small>{u.songs} {u.songs === 1 ? "song" : "songs"}</small>

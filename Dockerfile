@@ -14,6 +14,8 @@ COPY backend backend
 
 #save numba's compiled code in the image so it doesnt recompile every time render wakes up
 ENV NUMBA_CACHE_DIR=/app/.numba_cache
+#render builds on one machine and runs on another, numba throws the saved code away if the cpu doesnt match, generic works on any cpu
+ENV NUMBA_CPU_NAME=generic
 RUN python -m backend.warm_up
 
 #run as a normal user instead of root so a hacked server cant take over the container

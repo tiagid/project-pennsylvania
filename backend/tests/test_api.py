@@ -83,12 +83,22 @@ def test_guess_tempo_finds_the_beat(tmp_path, bpm):
 
 def test_progress_estimate_learns_from_finished_jobs(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "SECS_PER_SEC", 100.0)  #way too slow on purpose so we can see it come down
+    monkeypatch.setattr(main, "warmed_up", True)
     job_id = upload("/jobs", tone(tmp_path / "a4.wav")).json()["job_id"]
     for _ in range(60):
         if client.get(f"/status/{job_id}").json()["state"] == "done":
             break
         time.sleep(1)
     assert main.SECS_PER_SEC < 100.0
+
+
+def test_first_job_after_start_does_not_change_the_estimate(tmp_path, monkeypatch):
+    #the first conversion is always slow so it shouldnt make the next progress bar slow too
+    monkeypatch.setattr(main, "SECS_PER_SEC", 100.0)
+    monkeypatch.setattr(main, "warmed_up", False)
+    upload("/jobs", tone(tmp_path / "a4.wav"))
+    assert main.SECS_PER_SEC == 100.0
+    assert main.warmed_up
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="needs ffmpeg to make the test clip")

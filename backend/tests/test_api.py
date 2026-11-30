@@ -100,3 +100,9 @@ def test_browser_mic_recordings_work(tmp_path, ext, codec):
     r = upload("/transcribe", clip)
     assert r.status_code == 200
     assert r.content[:4] == b"MThd"
+
+
+def test_live_site_is_allowed():
+    #the vercel site has to be on the list or the browser blocks every upload from it
+    r = client.options("/jobs", headers={"Origin": "https://project-pennsylvania.vercel.app", "Access-Control-Request-Method": "POST"})
+    assert r.status_code == 200

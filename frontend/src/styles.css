@@ -42,8 +42,10 @@ input { width: 100%; border: 0; outline: 0; padding: 13px 0; color: var(--ink); 
 .primary:hover { background: var(--accent-dark); }
 .primary:disabled { opacity: .55; cursor: not-allowed; }
 .secondary { border: 1px solid var(--line); background: white; color: var(--ink); width: 100%; margin-top: 10px; }
-.text-button, .remove-file { border: 0; background: transparent; color: var(--muted); }
-.text-button { width: 100%; padding: 15px 0 0; }
+.secondary:disabled { opacity: .55; cursor: not-allowed; }
+.recording-button { color: #b3261e; border-color: #f0c4c0; }
+.recording-status { color: #b3261e; text-align: center; font-size: 13px; font-weight: 700; margin: 10px 0 0; }
+.remove-file { border: 0; background: transparent; color: var(--muted); }
 .error { color: #9e3628; background: #fff1ec; border-radius: 10px; padding: 10px 12px; font-size: 13px; margin: 0; }
 .dropzone { min-height: 225px; border: 1.5px dashed #aeb9c1; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; background: #f8faf9; }
 .dropzone strong { margin-top: 13px; font-size: 16px; max-width: 260px; overflow-wrap: anywhere; }
@@ -86,4 +88,9 @@ input { width: 100%; border: 0; outline: 0; padding: 13px 0; color: var(--ink); 
 .admin-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 13px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; font: inherit; }
 .admin-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-row small, .admin-row .remove-file { flex: none; margin: 0; color: var(--muted); }
+.saved-song { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 13px 4px; border-bottom: 1px solid var(--line); }
+.saved-song strong, .saved-song small { display: block; overflow-wrap: anywhere; }
+.saved-song small { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.saved-song .remove-file { margin: 0; }
+.saved-song .error { grid-column: 1 / -1; }
 .danger { color: #b3261e; border-color: #f0c4c0; }

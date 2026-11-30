@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Music2, Piano, ArrowRight, LockKeyhole, Mail, CheckCircle2, Download, RotateCcw, AudioLines, FileAudio, LogOut, UploadCloud, X, ShieldCheck, Search, Trash2, UserX, ArrowLeft } from "lucide-react";
+import { Music2, Piano, ArrowRight, LockKeyhole, Mail, CheckCircle2, Download, RotateCcw, AudioLines, FileAudio, LogOut, UploadCloud, X, Search, Trash2, UserX, ArrowLeft } from "lucide-react";
 import { login, register, transcribeAudio, logout as signOut } from "./api";
 import { listUsers, userSongs, removeSong, deleteUser } from "./admin";
 import Tutorial from "./Tutorial";
@@ -70,7 +70,7 @@ function LoginPage({ onSubmit, loading, error, onSkip }) {
 
 
 
-function UploadPage({ onUpload, processing, progress, error, onLogout, userEmail, onAdmin }) {
+function UploadPage({ onUpload, processing, progress, error, onLogout, userEmail }) {
   const [file, setFile] = useState(null);
   const picker = useRef(null);
 
@@ -120,7 +120,6 @@ function UploadPage({ onUpload, processing, progress, error, onLogout, userEmail
 
       <footer className="signed-in">
         <span>{userEmail || "Demo session"}</span>
-        {onAdmin && <button onClick={onAdmin} type="button"><ShieldCheck size={16}/> Admin</button>}
         <button onClick={onLogout} type="button"><LogOut size={16}/> Log out</button>
       </footer>
     </PhoneShell>
@@ -160,7 +159,7 @@ function ResultPage({ result, sourceFile, onAgain, onTutorial }) {
 
 
 //admin only, every account with a search bar, tap a name to see their songs and remove them or delete the account
-function AdminPage({ onBack }) {
+function AdminPage({ onLogout, userEmail }) {
   const [users, setUsers] = useState(null);
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState(null);  //the user whose songs are open
@@ -219,8 +218,12 @@ function AdminPage({ onBack }) {
             <span>{u.email}</span><small>{u.songs} {u.songs === 1 ? "song" : "songs"}</small>
           </button>
         ))}
-        <button className="secondary" onClick={onBack} type="button"><ArrowLeft size={17}/> Back</button>
       </section>
+
+      <footer className="signed-in">
+        <span>{userEmail}</span>
+        <button onClick={onLogout} type="button"><LogOut size={16}/> Log out</button>
+      </footer>
     </PhoneShell>
   );
 }
@@ -241,8 +244,9 @@ function App() {
     try {
       const data = mode === "register" ? await register(email, password) : await login(email, password);
       //admin comes from supabase app_metadata, the database double checks it on every admin call
-      setSession({ token: data.token || data.access_token, email: data.user?.email || email, admin: data.user?.app_metadata?.role === "admin" });
-      setView("upload");
+      const admin = data.user?.app_metadata?.role === "admin";
+      setSession({ token: data.token || data.access_token, email: data.user?.email || email, admin });
+      setView(admin ? "admin" : "upload");  //same login for everyone, admins just land on their dashboard instead
     } catch (e) {
       setError(e.message || "Could not sign in.");
     } finally { setLoading(false); }
@@ -272,8 +276,8 @@ function App() {
 
   if (view === "tutorial") return <Tutorial midiUrl={result.midiUrl} filename={result.filename} onBack={() => setView("result")} />;
   if (view === "result") return <ResultPage result={result} sourceFile={sourceFile} onTutorial={() => setView("tutorial")} onAgain={() => { if (result?.midiUrl?.startsWith("blob:")) URL.revokeObjectURL(result.midiUrl); setResult(null); setSourceFile(null); setView("upload"); }} />;
-  if (view === "admin") return <AdminPage onBack={() => setView("upload")} />;
-  if (view === "upload") return <UploadPage onUpload={handleUpload} processing={loading} progress={progress} error={error} onLogout={logout} userEmail={session?.email} onAdmin={session?.admin ? () => setView("admin") : null} />;
+  if (view === "admin") return <AdminPage onLogout={logout} userEmail={session?.email} />;
+  if (view === "upload") return <UploadPage onUpload={handleUpload} processing={loading} progress={progress} error={error} onLogout={logout} userEmail={session?.email} />;
   return <LoginPage onSubmit={handleAuth} loading={loading} error={error} onSkip={() => { setSession({ email: "Demo session" }); setView("upload"); }} />;
 }
 

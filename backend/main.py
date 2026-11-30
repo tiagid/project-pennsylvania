@@ -29,6 +29,7 @@ ALLOWED = {".wav", ".mp3", ".m4a", ".webm", ".ogg"}  #m4a is iphone voice memos,
 MAX_SECONDS = 180
 MAX_BYTES = 25 * 1024 * 1024  #a 3 min voice memo is only a couple MB so 25 is plenty
 SECS_PER_SEC = 0.6  #starting guess from render (3 min clip took about 107 sec), each finished job updates it
+warmed_up = False  #the first job after the server starts is always slow, so it doesnt get to change the guess
 
 #basic-pitch uses a lot of memory and render only gives us 512 MB, so one clip at a time
 lock = threading.Lock()
@@ -78,6 +79,7 @@ def midi_download(data, filename, bpm):
 
 @app.post("/transcribe")
 def transcribe(file: UploadFile, bpm: int | None = Form(None)):
+    global warmed_up
     check_bpm(bpm)
     #temp folder will delete itself when its done
     with tempfile.TemporaryDirectory() as tmp:
@@ -85,6 +87,7 @@ def transcribe(file: UploadFile, bpm: int | None = Form(None)):
         midi_path = os.path.join(tmp, "out.mid")
         with lock:
             bpm = audio_to_midi(audio_path, midi_path, bpm)
+            warmed_up = True  #so the wake up conversion counts as the slow first one
 
         with open(midi_path, "rb") as f:
             data = f.read()
@@ -92,7 +95,7 @@ def transcribe(file: UploadFile, bpm: int | None = Form(None)):
 
 #progress bar version: upload gives back a job id right away, then the page asks /status every couple seconds
 def run_job(job_id, tmp, audio_path, bpm):
-    global SECS_PER_SEC
+    global SECS_PER_SEC, warmed_up
     job = jobs[job_id]
     with lock:
         job["state"] = "working"
@@ -104,8 +107,10 @@ def run_job(job_id, tmp, audio_path, bpm):
                 job["midi"] = f.read()
             job["state"] = "done"
             #learn how fast this machine really is so the next progress bar is more accurate
-            took = (time.time() - job["started"]) / job["seconds"]
-            SECS_PER_SEC = 0.25 * SECS_PER_SEC + 0.75 * took  #mostly trust the newest job but keep a little of the old guess so one weird clip doesnt throw it off
+            if warmed_up:
+                took = (time.time() - job["started"]) / job["seconds"]
+                SECS_PER_SEC = 0.25 * SECS_PER_SEC + 0.75 * took  #mostly trust the newest job but keep a little of the old guess so one weird clip doesnt throw it off
+            warmed_up = True
         except Exception:
             job["state"] = "failed"
         finally:

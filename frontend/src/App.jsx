@@ -202,11 +202,11 @@ function UploadPage({ onUpload, onMySongs, processing, progress, error, onLogout
         <div className="process-strip">
           <span>1. Upload</span><span>2. Detect notes</span><span>3. Download MIDI</span>
         </div>
+        <button className="secondary" onClick={onMySongs} type="button"><Music2 size={18}/> Go to My Songs</button>
       </section>
 
       <footer className="signed-in">
         <span>{userEmail}</span>
-        <button onClick={onMySongs} type="button"><Music2 size={16}/> My Songs</button>
         <button onClick={onLogout} type="button"><LogOut size={16}/> Log out</button>
       </footer>
     </PhoneShell>
@@ -239,7 +239,7 @@ function ResultPage({ result, sourceFile, onAgain, onTutorial, onMySongs, onSave
           <Music2 size={18}/>{savingSong ? "Saving to My Songs…" : savedSong ? "Saved to My Songs" : "Save to My Songs"}
         </button>
         {saveError && <p className="error">{saveError}</p>}
-        {savedSong && <button className="secondary" onClick={onMySongs} type="button"><Music2 size={18}/> Go to My Songs</button>}
+        <button className="secondary" onClick={onMySongs} type="button"><Music2 size={18}/> Go to My Songs</button>
         <a className="primary download" href={result.midiUrl} download={result.filename}>
           <Download size={19}/> Download MIDI
         </a>

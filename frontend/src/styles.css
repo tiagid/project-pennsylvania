@@ -82,3 +82,8 @@ input { width: 100%; border: 0; outline: 0; padding: 13px 0; color: var(--ink); 
 @media (orientation: portrait) { .rotate-hint { display: block; } }
 .progress { height: 10px; margin-top: 12px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .progress div { height: 100%; background: var(--accent); transition: width .6s ease; }
+.admin-search { margin-bottom: 8px; }
+.admin-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 13px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; font: inherit; }
+.admin-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-row small, .admin-row .remove-file { flex: none; margin: 0; color: var(--muted); }
+.danger { color: #b3261e; border-color: #f0c4c0; }

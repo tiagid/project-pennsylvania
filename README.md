@@ -11,6 +11,7 @@ Daniel is Scrum Master and QA lead, Brady leads the backend, Vincent leads the f
 backend/ holds the Python transcription pipeline. frontend/ holds the React web interface.
 
 Live site: https://project-pennsylvania.vercel.app
+
 Server: https://project-pennsylvania-api.onrender.com/health (free plan, so it takes about 20 seconds to wake up)
 
 ## What it does

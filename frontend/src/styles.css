@@ -26,7 +26,7 @@ button { cursor: pointer; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; background: var(--navy); color: white; border-radius: 10px; }
 .page-heading { padding: 20px 24px 18px; }
 h1, h2 { font-family: Manrope, sans-serif; margin: 0; letter-spacing: -.035em; }
-h1 { font-size: clamp(29px, 8vw, 40px); line-height: 1.05; }
+h1 { font-size: clamp(29px, 8vw, 40px); line-height: 1.05; overflow-wrap: anywhere; }
 .page-heading p { color: var(--muted); line-height: 1.55; margin: 12px 0 0; font-size: 15px; }
 .card { margin: 6px 18px 0; padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 10px 30px rgba(36,45,55,.06); }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; background: #eef1f2; border-radius: 12px; padding: 4px; margin-bottom: 18px; }

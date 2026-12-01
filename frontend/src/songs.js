@@ -25,8 +25,10 @@ export async function saveSong(title, midiBlob) {
 }
 
 export async function listSongs() {
-  //supabase only gives back the logged in user's rows
-  const { data, error } = await supabase.from("songs").select().order("created_at", { ascending: false });
+  //only my own rows, admins can read everyones so without this the admin sees every users songs here
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Log in to see your songs.");
+  const { data, error } = await supabase.from("songs").select().eq("user_id", auth.user.id).order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data;
 }
